@@ -87,9 +87,10 @@ revision, append its full GitHub PR commit URL to either watch command:
 This checks the discovered PR, not an arbitrary URL or your local commit. If the
 PR differs, the checked-out branch changes during startup, or GitHub cannot
 confirm the open PR at that head, the new watch does not start. No new
-babysitting instructions or initial feedback are sent. Inspect the current PR
-before retrying; omitting the URL removes the check. Once watching, later
-commits on the same PR are followed normally, including after a restart.
+babysitting instructions or initial feedback are sent. A watch that is already
+running on the current PR continues; use `/pr unwatch` to stop it. Inspect the
+current PR before retrying; omitting the URL removes the check. Once watching,
+later commits on the same PR are followed normally, including after a restart.
 
 Once watching starts, `--babysit` sends a visible instruction message ahead of
 the initial review feedback and CI failures. The instructions and feedback use

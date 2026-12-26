@@ -33,6 +33,7 @@ async function setup(t: TestContext, sessionManager = SessionManager.inMemory("/
     feedback: boolean;
     ciFailure: boolean;
     ciHead?: string;
+    failCi?: boolean;
     beforeFeedback?: () => Promise<void>;
     beforeHeadCheck?: () => Promise<void>;
   } = {
@@ -145,6 +146,7 @@ async function setup(t: TestContext, sessionManager = SessionManager.inMemory("/
       }
       if (name === "gh" && args[0] === "pr" && args[1] === "view") {
         if (args.includes("headRefOid,state,statusCheckRollup")) {
+          if (state.failCi) return response("", 1);
           return response({
             ...metadata(),
             headRefOid: state.ciHead ?? metadata().headRefOid,
@@ -270,6 +272,28 @@ for (const ciHead of ["", "b".repeat(40)]) {
     assert.equal(restoreWatch(h.sessionManager.getBranch()), undefined);
   });
 }
+
+test("unavailable CI does not refuse a watch whose head is confirmed separately", async (t) => {
+  const h = await setup(t);
+  h.state.failCi = true;
+  h.start();
+  await h.command.handler(`watch --babysit ${commitUrl}`, h.context());
+  assert.deepEqual(h.deliveries, ["prompt", FEEDBACK_MESSAGE_TYPE]);
+  assert.equal(restoreWatch(h.sessionManager.getBranch())?.target.number, 1);
+});
+
+test("a refused targeted watch leaves an existing watch running", async (t) => {
+  const h = await setup(t);
+  h.start();
+  await h.command.handler("watch", h.context());
+  await h.command.handler(
+    `watch --babysit ${commitUrl.replace("a".repeat(40), "b".repeat(40))}`,
+    h.context(),
+  );
+  assert.equal(h.notifications.at(-1)?.type, "error");
+  assert.deepEqual(h.deliveries, [FEEDBACK_MESSAGE_TYPE]);
+  assert.equal(restoreWatch(h.sessionManager.getBranch())?.target.number, 1);
+});
 
 test("unwatch during the final head check cancels targeted delivery", async (t) => {
   const h = await setup(t);

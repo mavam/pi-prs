@@ -3,6 +3,8 @@ title: Targeted watch
 type: feature
 authors:
   - behaghel
+prs:
+  - 16
 created: 2026-12-20T22:29:42.232854Z
 ---
 

@@ -573,7 +573,10 @@ export function createPoller(options: PollerOptions): Poller {
           };
         }
         if (expected) {
-          if (!ci.value?.open || ci.value.headRefOid !== expected.headRefOid) {
+          // CI may be unreadable, for example with a restricted token. As with a
+          // plain watch, that alone is not fatal: the recheck below still
+          // confirms the open PR and its head.
+          if (ci.value && (!ci.value.open || ci.value.headRefOid !== expected.headRefOid)) {
             return { ok: false, error: "Could not confirm the requested open PR commit" };
           }
           // Feedback can take several pages. Recheck after the last page, not
