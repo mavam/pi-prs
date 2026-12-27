@@ -1,0 +1,9 @@
+created: 2026-12-27
+title: Targeted pull request watching
+intro: >-
+  You can now pass a pull request commit URL to the watch command, so watching and
+  babysitting start only when your checkout resolves to that exact pull request and
+  revision. Later commits on the same pull request are still followed as usual.
+source:
+  mode: sync-stable-queue
+  previous_stable: v0.7.1
